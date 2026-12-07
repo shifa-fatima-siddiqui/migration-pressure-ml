@@ -1,7 +1,7 @@
 """
 Climate-Induced Migration Pressure — India District Dashboard
-Run with:  streamlit run dashboard.py
-Expects migration_dataset.csv and migration_rf_model.joblib in the same folder.
+Run with:  python -m streamlit run dashboard.py
+Expects data/processed/migration_dataset.csv and models/random_forest_model.pkl.
 """
 
 import os
@@ -478,7 +478,7 @@ with col_hist:
     ax.grid(axis="y", color="#1e2d3d", linewidth=0.5, alpha=0.7)
 
     plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
     plt.close()
 
 # ── Feature importance bar chart ────────────────────────────────────────────
@@ -536,7 +536,7 @@ with col_imp:
 
     ax.set_xlim(0, values.max() * 1.18)
     plt.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
     plt.close()
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -571,43 +571,10 @@ top10["Agriculture"] = top10["Agriculture"].round(3)
 top10["Poverty"]     = top10["Poverty"].round(3)
 top10["Demographics"]= top10["Demographics"].round(3)
 
-def _highlight_category(val):
-    color = CATEGORY_COLORS.get(str(val), "")
-    return f"color: {color}; font-weight: 600;" if color else ""
-
-def _highlight_score(val):
-    return "font-family: 'DM Mono', monospace; font-weight: 500;" if isinstance(val, float) else ""
-
-styled = (
-    top10.style
-    .map(_highlight_category, subset=["Category"])
-    .set_properties(**{
-        "background-color": "#0b1219",
-        "color": "#c8d6e5",
-        "border": "1px solid #1e2d3d",
-        "font-size": "13px",
-    })
-    .set_table_styles([
-        {"selector": "th",
-         "props": [("background-color", "#0d1520"),
-                   ("color", "#637d98"),
-                   ("font-size", "10px"),
-                   ("letter-spacing", "0.08em"),
-                   ("text-transform", "uppercase"),
-                   ("border", "1px solid #1e2d3d")]},
-        {"selector": "tr:hover td",
-         "props": [("background-color", "#1a2535")]},
-    ])
-    .hide(axis="index")
-    .format({"Score": "{:.4f}", "Climate": "{:.3f}",
-             "Agriculture": "{:.3f}", "Poverty": "{:.3f}",
-             "Demographics": "{:.3f}"})
-)
-
 st.dataframe(
     top10,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         "Rank":         st.column_config.NumberColumn("Rank",   width="small"),
         "Score":        st.column_config.NumberColumn("Score",  format="%.4f"),
@@ -655,7 +622,7 @@ bottom10["Demographics"]= bottom10["Demographics"].round(3)
 st.dataframe(
     bottom10,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         "Rank":         st.column_config.NumberColumn("Rank",   width="small"),
         "Score":        st.column_config.NumberColumn("Score",  format="%.4f"),
